@@ -521,7 +521,7 @@ MonoBehaviour:
   _groundCheckDistance: 0.2
   _groundLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 128
   _groundedBufferTime: 0.1
   _damageReceiver: {fileID: 0}
 --- !u!114 &3362001268887250447

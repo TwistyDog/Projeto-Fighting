@@ -20,6 +20,11 @@ public class CharacterSpawner : MonoBehaviour
     [SerializeField] private Slider _playerHealthSlider;
     [SerializeField] private Slider _enemyHealthSlider;
 
+    [Header("Alinhamento com o chão")]
+    [SerializeField] private LayerMask _groundLayer;
+    [SerializeField] private float _raycastHeight = 10f;
+    [SerializeField] private float _groundOffset = 0.02f;
+
     private GameObject _spawnedPlayer;
     private GameObject _spawnedEnemy;
 
@@ -90,6 +95,8 @@ public class CharacterSpawner : MonoBehaviour
             _playerSpawnPoint.rotation
         );
 
+        AjustarPersonagemAoChao(_spawnedPlayer);
+
 
         _spawnedPlayer.name =
             playerData.characterName + "_Player";
@@ -152,6 +159,8 @@ public class CharacterSpawner : MonoBehaviour
             _enemySpawnPoint.position,
             _enemySpawnPoint.rotation
         );
+
+        AjustarPersonagemAoChao(_spawnedEnemy);
 
 
         _spawnedEnemy.name =
@@ -394,5 +403,60 @@ private void SetupHealthUI()
         "CharacterSpawner: posições dos lutadores resetadas para os SpawnPoints."
     );
     }
+
+    private void AjustarPersonagemAoChao(GameObject personagem)
+{
+    if (personagem == null)
+        return;
+
+    CharacterController controller =
+        personagem.GetComponent<CharacterController>();
+
+    if (controller == null)
+    {
+        Debug.LogWarning(
+            $"{personagem.name}: CharacterController não encontrado."
+        );
+        return;
+    }
+
+    Vector3 origem = personagem.transform.position
+                     + Vector3.up * _raycastHeight;
+
+    if (Physics.Raycast(
+        origem,
+        Vector3.down,
+        out RaycastHit hit,
+        _raycastHeight + 50f,
+        _groundLayer,
+        QueryTriggerInteraction.Ignore))
+    {
+        // Parte inferior do CharacterController no mundo
+        float parteInferior = controller.bounds.min.y;
+
+        // Diferença entre o chão e a parte inferior do collider
+        float diferencaY =
+            hit.point.y + _groundOffset - parteInferior;
+
+        Vector3 novaPosicao = personagem.transform.position;
+
+        novaPosicao.y += diferencaY;
+
+        personagem.transform.position = novaPosicao;
+
+        Physics.SyncTransforms();
+
+        Debug.Log(
+            $"{personagem.name} ajustado ao chão. " +
+            $"Terreno Y: {hit.point.y:F2}"
+        );
+    }
+    else
+    {
+        Debug.LogWarning(
+            $"{personagem.name}: não foi possível encontrar o chão."
+        );
+    }
+}
 
 }

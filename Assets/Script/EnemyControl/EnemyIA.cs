@@ -174,14 +174,8 @@ public class EnemyIA : NewPlayMove
         ChangeState();
     }
 
-    if (_player != null)
-    {
-        if (_player.position.x > transform.position.x)
-            transform.rotation = Quaternion.Euler(0, 0, 0);
-        else
-            transform.rotation = Quaternion.Euler(0, 180f, 0);
-    }
-
+    FaceEnemy();
+    
     HandleMovement();
     HandleJumpReaction();
 
